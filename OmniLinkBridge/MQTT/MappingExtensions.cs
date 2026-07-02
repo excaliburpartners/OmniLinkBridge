@@ -57,6 +57,8 @@ namespace OmniLinkBridge.MQTT
                 area.AreaAlarms.IsBitSet(3) ||  // Auxiliary
                 area.AreaAlarms.IsBitSet(6))    // Duress
                 return "triggered";
+            else if (area.EntryTimer > 0)
+                return "pending";
             else if (area.ExitTimer > 0)
                 return "arming";
 
@@ -78,6 +80,8 @@ namespace OmniLinkBridge.MQTT
                 area.AreaAlarms.IsBitSet(3) ||  // Auxiliary
                 area.AreaAlarms.IsBitSet(6))    // Duress
                 return "triggered";
+            else if (area.EntryTimer > 0)
+                return "pending";
             else if (area.ExitTimer > 0)
                 return "arming";
 
