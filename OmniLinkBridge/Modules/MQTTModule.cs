@@ -247,6 +247,7 @@ namespace OmniLinkBridge.Modules
                     PublishAsync($"{Global.mqtt_discovery_prefix}/binary_sensor/{Global.mqtt_prefix}/area{i}water/config", null);
                     PublishAsync($"{Global.mqtt_discovery_prefix}/binary_sensor/{Global.mqtt_prefix}/area{i}duress/config", null);
                     PublishAsync($"{Global.mqtt_discovery_prefix}/binary_sensor/{Global.mqtt_prefix}/area{i}temp/config", null);
+                    PublishAsync($"{Global.mqtt_discovery_prefix}/binary_sensor/{Global.mqtt_prefix}/area{i}ready/config", null);
                     continue;
                 }
 
@@ -271,6 +272,8 @@ namespace OmniLinkBridge.Modules
                    JsonConvert.SerializeObject(area.ToConfigDuress()));
                 PublishAsync($"{Global.mqtt_discovery_prefix}/binary_sensor/{Global.mqtt_prefix}/area{i}temp/config",
                    JsonConvert.SerializeObject(area.ToConfigTemp()));
+                PublishAsync($"{Global.mqtt_discovery_prefix}/binary_sensor/{Global.mqtt_prefix}/area{i}ready/config",
+                   JsonConvert.SerializeObject(area.ToConfigReady()));
             }
         }
 
@@ -668,7 +671,27 @@ namespace OmniLinkBridge.Modules
         {
             PublishAsync(area.ToTopic(Topic.state), area.ToState());
             PublishAsync(area.ToTopic(Topic.basic_state), area.ToBasicState());
-            PublishAsync(area.ToTopic(Topic.json_state), area.ToJsonState());
+            PublishAsync(area.ToTopic(Topic.json_state), area.ToJsonState(AreaReadyToArm(area)));
+        }
+
+        // An area is "ready to arm" when every zone assigned to it is secure.
+        // A zone blocks arming when it is not_ready (Status bit 0) and not
+        // bypassed (Status bit 5) — a bypassed zone is intentionally skipped by
+        // the panel and does not prevent arming.
+        private bool AreaReadyToArm(clsArea area)
+        {
+            for (ushort i = 1; i <= OmniLink.Controller.Zones.Count; i++)
+            {
+                clsZone zone = OmniLink.Controller.Zones[i];
+
+                if (zone.Area != area.Number)
+                    continue;
+
+                if (zone.Status.IsBitSet(0) && !zone.Status.IsBitSet(5))
+                    return false;
+            }
+
+            return true;
         }
 
         private void PublishZoneState(clsZone zone)

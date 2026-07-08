@@ -203,11 +203,28 @@ namespace OmniLinkBridge.MQTT
             return ret;
         }
 
-        public static string ToJsonState(this clsArea area)
+        // Ready to Arm: ON when every zone in the area is secure (all zones
+        // ready). Computed by the MQTT module (which owns the zone collection)
+        // and passed into ToJsonState. No native HA device_class fits "ready",
+        // so it's a plain on/off sensor; ON = ready to arm.
+        public static BinarySensor ToConfigReady(this clsArea area)
+        {
+            BinarySensor ret = new BinarySensor(MQTTModule.MqttDeviceRegistry)
+            {
+                unique_id = $"{Global.mqtt_prefix}area{area.Number}ready",
+                name = $"{Global.mqtt_discovery_name_prefix}{area.Name} Ready to Arm",
+                state_topic = area.ToTopic(Topic.json_state),
+                value_template = "{% if value_json.ready %} ON {%- else -%} OFF {%- endif %}"
+            };
+            return ret;
+        }
+
+        public static string ToJsonState(this clsArea area, bool ready)
         {
             AreaState state = new AreaState
             {
                 arming = area.ExitTimer > 0,
+                ready = ready,
                 burglary_alarm = area.AreaAlarms.IsBitSet(0),
                 fire_alarm = area.AreaAlarms.IsBitSet(1),
                 gas_alarm = area.AreaAlarms.IsBitSet(2),
