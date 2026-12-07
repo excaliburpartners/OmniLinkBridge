@@ -1,5 +1,6 @@
 ﻿using HAI_Shared;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Newtonsoft.Json.Linq;
 using OmniLinkBridge;
 using OmniLinkBridge.Modules;
 using OmniLinkBridge.MQTT;
@@ -40,6 +41,30 @@ namespace OmniLinkBridgeTest
             messageProcessor = new MessageProcessor(omniLink, audioSources, 8);
 
             omniLink.Controller.Units[395].Type = enuOL2UnitType.Flag;
+        }
+
+        [TestMethod]
+        public void AreaJsonStateReportsEntryDelay()
+        {
+            var area = omniLink.Controller.Areas[1];
+            area.AreaMode = enuSecurityMode.Away;
+
+            var armed = JObject.Parse(area.ToJsonState());
+            Assert.IsFalse(armed.Value<bool>("entry_delay"));
+
+            area.EntryTimer = 15;
+            var entering = JObject.Parse(area.ToJsonState());
+            Assert.IsTrue(entering.Value<bool>("entry_delay"));
+            Assert.IsFalse(entering.Value<bool>("arming"));
+            Assert.AreEqual("away", entering.Value<string>("mode"));
+            Assert.AreEqual("armed_away", area.ToState());
+            Assert.AreEqual("armed_away", area.ToBasicState());
+
+            area.EntryTimer = 0;
+            area.ExitTimer = 15;
+            var arming = JObject.Parse(area.ToJsonState());
+            Assert.IsFalse(arming.Value<bool>("entry_delay"));
+            Assert.IsTrue(arming.Value<bool>("arming"));
         }
 
         [TestMethod]

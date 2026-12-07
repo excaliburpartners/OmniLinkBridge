@@ -186,7 +186,7 @@ SUB omnilink/areaX/basic_state
 string triggered, arming, armed_night, armed_home, armed_away, armed_vacation, disarmed
 
 SUB omnilink/areaX/json_state
-string json
+string json (includes boolean entry_delay, true while the entry timer is active)
 
 PUB omnilink/areaX/command
 string arm_home, arm_away, arm_night, disarm, arm_home_instant, arm_night_delay, arm_vacation

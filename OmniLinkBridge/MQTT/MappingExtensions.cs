@@ -208,6 +208,7 @@ namespace OmniLinkBridge.MQTT
             AreaState state = new AreaState
             {
                 arming = area.ExitTimer > 0,
+                entry_delay = area.EntryTimer > 0,
                 burglary_alarm = area.AreaAlarms.IsBitSet(0),
                 fire_alarm = area.AreaAlarms.IsBitSet(1),
                 gas_alarm = area.AreaAlarms.IsBitSet(2),

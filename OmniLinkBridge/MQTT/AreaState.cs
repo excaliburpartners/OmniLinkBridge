@@ -4,6 +4,7 @@
     {
         public string mode { get; set; }
         public bool arming { get; set; }
+        public bool entry_delay { get; set; }
         public bool burglary_alarm { get; set; }
         public bool fire_alarm { get; set; }
         public bool gas_alarm { get; set; }
